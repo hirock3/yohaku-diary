@@ -94,9 +94,11 @@
     const viewport=window.visualViewport;
     const visibleHeight=viewport?.height || window.innerHeight;
     const top=viewport?.offsetTop || 0;
-    const height=Math.min(720,Math.max(220,visibleHeight-16));
+    const wide=window.innerWidth>=800;
+    const height=Math.min(wide?520:680,Math.max(220,visibleHeight-40));
+    dialog.classList.toggle('compact-keyboard',visibleHeight<500);
     dialog.style.height=`${height}px`;
-    dialog.style.top=`${top+Math.max(8,(visibleHeight-height)/2)}px`;
+    dialog.style.top=`${top+Math.max(16,(visibleHeight-height)/2)}px`;
     const focused=document.activeElement;
     if(focused && dialog.contains(focused)) requestAnimationFrame(()=>focused.scrollIntoView({block:'nearest'}));
   }

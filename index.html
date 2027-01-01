@@ -49,7 +49,7 @@
 
       <section class="diary view" id="diaryView" hidden>
         <div class="hero">
-          <div><p class="eyebrow" id="todayLabel"></p><h1>今日のことを、<br>少しだけ。</h1><p class="lead">何気ない一日も、あとから見れば宝物。</p></div>
+          <div><p class="eyebrow" id="todayLabel"></p><h1>今日のことを、少しだけ。</h1><p class="lead">何気ない一日も、あとから見れば宝物。</p></div>
           <button class="primary compose-button" id="newEntry" type="button">＋ 日記を書く</button>
         </div>
         <div class="content-grid">
@@ -79,10 +79,13 @@
     <form id="entryForm" class="dialog-inner">
       <div class="editor-scroll">
       <div class="dialog-head"><div><p class="eyebrow">MY JOURNAL</p><h2 id="editorTitle">日記を書く</h2></div><button class="icon-button close-button" type="button" data-close="editorDialog" aria-label="閉じる">×</button></div>
+      <div class="editor-form-grid"><div class="editor-meta-fields">
       <label>日付<input id="entryDate" type="date" required></label>
       <label>タイトル<input id="entryTitle" type="text" maxlength="120" placeholder="今日はどんな日？" required></label>
       <fieldset class="mood-field"><legend>今日の気分</legend><div class="mood-options"><label><input type="radio" name="mood" value="良い"><span>☀ 良い</span></label><label><input type="radio" name="mood" value="普通" checked><span>☁ 普通</span></label><label><input type="radio" name="mood" value="疲れた"><span>☂ 疲れた</span></label></div></fieldset>
+      </div>
       <label class="editor-body-label">本文<textarea id="entryBody" rows="7" placeholder="今日のことを、自由に書いてください。" required></textarea></label>
+      </div>
       </div>
       <p class="form-error" id="entryError" role="alert" hidden></p>
       <div class="dialog-actions"><button class="secondary" type="button" data-close="editorDialog">キャンセル</button><button class="primary" id="saveEntry" type="submit">保存する</button></div>
