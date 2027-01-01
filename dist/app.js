@@ -9,7 +9,6 @@
   let selectedId = null;
   let editingId = null;
   let moodFilter = '';
-  let selectedDateFilter = '';
   let calendarMonth = new Date();
   calendarMonth.setDate(1);
   let authMode = 'login';
@@ -67,14 +66,14 @@
     for(let day=1;day<=days;day++) {
       const iso=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
       const count=counts.get(iso)||0;
-      html+=`<button type="button" class="calendar-day ${count?'has-entry':''} ${iso===selectedDateFilter?'selected':''} ${iso===localDate()?'today':''}" data-date="${iso}" aria-label="${month+1}月${day}日、日記${count}件">${day}${count?'<span class="calendar-dot" aria-hidden="true"></span>':''}</button>`;
+      const selected=entries.find(x=>x.id===selectedId)?.entry_date===iso;
+      html+=`<button type="button" class="calendar-day ${count?'has-entry':''} ${selected?'selected':''} ${iso===localDate()?'today':''}" data-date="${iso}" aria-label="${month+1}月${day}日、日記${count}件">${day}${count?'<span class="calendar-dot" aria-hidden="true"></span>':''}</button>`;
     }
     $('calendarGrid').innerHTML=html;
-    $('calendarClear').hidden=!selectedDateFilter;
   }
   function render() {
     const q=$('search').value.trim().toLocaleLowerCase();
-    const visible=entries.filter(x=>(!selectedDateFilter || x.entry_date===selectedDateFilter) && (!moodFilter || x.mood===moodFilter) && (!q || `${x.title} ${x.body} ${x.entry_date}`.toLocaleLowerCase().includes(q)));
+    const visible=entries.filter(x=>(!moodFilter || x.mood===moodFilter) && (!q || `${x.title} ${x.body} ${x.entry_date}`.toLocaleLowerCase().includes(q)));
     renderCalendar();
     $('entryCount').textContent=`${entries.length} 件`;
     $('entryList').innerHTML=visible.length ? visible.map(x=>`<div class="entry-card ${x.id===selectedId?'selected':''}"><button type="button" class="entry-card-main" data-id="${escapeHtml(x.id)}"><div class="entry-card-top"><span>${escapeHtml(formatDate(x.entry_date))}</span><span>${moodIcon(x.mood)}</span></div><h3>${escapeHtml(x.title)}</h3><p>${escapeHtml(x.body.replace(/\s+/g,' ').slice(0,90))}</p></button><div class="card-actions"><button type="button" data-edit="${escapeHtml(x.id)}">編集</button><button type="button" data-delete="${escapeHtml(x.id)}">削除</button></div></div>`).join('') : '<p class="list-empty">日記がありません。<br>今日のことを書いてみましょう。</p>';
@@ -147,15 +146,14 @@
   $('changeConnection').addEventListener('click',()=>{if(config){$('projectUrl').value=config.url;$('projectKey').value=config.key;}show('setupView');});
   $('entryList').addEventListener('click',(e)=>{const edit=e.target.closest('[data-edit]');if(edit){openEditor(entries.find(x=>x.id===edit.dataset.edit));return;}const remove=e.target.closest('[data-delete]');if(remove){deleteEntry(entries.find(x=>x.id===remove.dataset.delete));return;}const button=e.target.closest('[data-id]');if(button){selectedId=button.dataset.id;render();if(innerWidth<800)$('entryDetail').scrollIntoView({behavior:'smooth',block:'start'});}});
   $('search').addEventListener('input',render);
-  function changeCalendarMonth(delta) {calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);selectedDateFilter='';render();}
+  function changeCalendarMonth(delta) {calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);render();}
   $('calendarPrev').addEventListener('click',()=>changeCalendarMonth(-1));
   $('calendarNext').addEventListener('click',()=>changeCalendarMonth(1));
-  $('calendarClear').addEventListener('click',()=>{selectedDateFilter='';render();});
-  $('calendarGrid').addEventListener('click',(e)=>{const button=e.target.closest('[data-date]');if(!button)return;const date=button.dataset.date;const match=entries.find(x=>x.entry_date===date);if(match){selectedDateFilter=date;selectedId=match.id;render();if(innerWidth<800)$('entryDetail').scrollIntoView({behavior:'smooth',block:'start'});}else openEditor(null,date);});
+  $('calendarGrid').addEventListener('click',(e)=>{const button=e.target.closest('[data-date]');if(!button)return;const date=button.dataset.date;const match=entries.find(x=>x.entry_date===date);if(match){selectedId=match.id;render();if(innerWidth<800)$('entryDetail').scrollIntoView({behavior:'smooth',block:'start'});}else openEditor(null,date);});
   document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{moodFilter=button.dataset.mood;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===button));render();}));
   $('newEntry').addEventListener('click',()=>openEditor());
   $('entryDetail').addEventListener('click',(e)=>{if(e.target.id==='editEntry') openEditor(entries.find(x=>x.id===selectedId));if(e.target.id==='deleteEntry') deleteEntry(entries.find(x=>x.id===selectedId));});
-  $('entryForm').addEventListener('submit',async(e)=>{e.preventDefault();const button=$('saveEntry');button.disabled=true;$('entryError').hidden=true;setSync('保存中…');try{const body={entry_date:$('entryDate').value,title:$('entryTitle').value.trim(),body:$('entryBody').value.trim(),mood:document.querySelector('input[name="mood"]:checked').value};if(!body.title||!body.body)throw new Error('タイトルと本文を入力してください');if(editingId){await request(`/rest/v1/entries?id=eq.${encodeURIComponent(editingId)}`,{method:'PATCH',body,headers:{Prefer:'return=minimal'}});}else{const created=await request('/rest/v1/entries',{method:'POST',body:{...body,user_id:session.user.id},headers:{Prefer:'return=representation'}});selectedId=created[0]?.id;}selectedDateFilter=body.entry_date;calendarMonth=new Date(`${body.entry_date}T12:00:00`);calendarMonth.setDate(1);$('editorDialog').close();await loadEntries();toast('日記を保存しました');}catch(error){setSync('同期できません');const message=friendlyError(error);$('entryError').textContent=`保存できませんでした：${message}`;$('entryError').hidden=false;toast(message);}finally{button.disabled=false;}});
+  $('entryForm').addEventListener('submit',async(e)=>{e.preventDefault();const button=$('saveEntry');button.disabled=true;$('entryError').hidden=true;setSync('保存中…');try{const body={entry_date:$('entryDate').value,title:$('entryTitle').value.trim(),body:$('entryBody').value.trim(),mood:document.querySelector('input[name="mood"]:checked').value};if(!body.title||!body.body)throw new Error('タイトルと本文を入力してください');if(editingId){await request(`/rest/v1/entries?id=eq.${encodeURIComponent(editingId)}`,{method:'PATCH',body,headers:{Prefer:'return=minimal'}});}else{const created=await request('/rest/v1/entries',{method:'POST',body:{...body,user_id:session.user.id},headers:{Prefer:'return=representation'}});selectedId=created[0]?.id;}calendarMonth=new Date(`${body.entry_date}T12:00:00`);calendarMonth.setDate(1);$('editorDialog').close();await loadEntries();toast('日記を保存しました');}catch(error){setSync('同期できません');const message=friendlyError(error);$('entryError').textContent=`保存できませんでした：${message}`;$('entryError').hidden=false;toast(message);}finally{button.disabled=false;}});
   document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));
   $('settingsButton').addEventListener('click',()=>{$('accountEmail').textContent=session?.user?.email || '';$('settingsDialog').showModal();});
   $('exportCsv').addEventListener('click',exportCsv);
