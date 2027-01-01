@@ -1,13 +1,13 @@
 # 余白の日記
 
-iPad・スマホ・PCのブラウザで使える個人用日記です。占いサイトと同じくGitHubにソースを置き、Cloudflare Pagesで画面を公開します。日記はSupabaseに保存し、CSVで書き出し・読み込みできます。
+iPad・スマホ・PCのブラウザで使える個人用日記です。占いサイトと同じくGitHubにソースを置き、GitHub Pagesで画面を公開します。日記はSupabaseに保存し、CSVで書き出し・読み込みできます。
 
 ## 準備
 
 1. [Supabase](https://supabase.com/)でアカウントと新しいプロジェクトを作成します。
 2. Supabaseの **SQL Editor** を開き、[supabase.sql](supabase.sql) の内容を実行します。既存の別用途のデータベースには実行しないでください。
 3. **Project Settings → API** から **Project URL** と **publishable key**（または従来の `anon` key）を控えます。`service_role` / secret key はアプリに入力しないでください。
-4. このリポジトリをGitHubへ公開し、Cloudflare PagesでGitHubリポジトリに接続します。ビルドコマンドは空欄、公開ディレクトリは `dist` を指定します。公開URLを開きます。
+4. GitHubリポジトリの **Settings → Pages** で **Deploy from a branch**、`main`、`/ (root)` を選びます。公開URLを開きます。
 5. 公開URLを開き、Project URLとkeyを入力します。その後、メールアドレスとパスワードで新規登録します。メール確認を有効にしている場合は届いたメールを確認してからログインします。
 6. 各端末で同じ公開URLを開き、同じSupabaseのProject URL・keyと同じアカウントでログインします。ホーム画面に追加するとアプリのように開けます。
 
@@ -19,7 +19,7 @@ iPad・スマホ・PCのブラウザで使える個人用日記です。占い�
 
 **CSVを読み込む** で、書き出したファイルを取り込めます。同じIDの日記は更新し、IDがない行は新規作成します。別のSupabaseプロジェクトにも移せます。読み込み途中で通信に失敗した場合は、もう一度同じファイルを読み込めます。
 
-Cloudflare PagesやSupabaseが使えなくなった場合の手順は [MIGRATION.md](MIGRATION.md) を参照してください。アプリのソースとCSVを別々に保管してください。
+GitHub PagesやSupabaseが使えなくなった場合の手順は [MIGRATION.md](MIGRATION.md) を参照してください。アプリのソースとCSVを別々に保管してください。
 
 ## ローカルで試す
 

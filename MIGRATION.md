@@ -8,7 +8,7 @@
 
 CSVには日記の内容がそのまま入ります。自分だけがアクセスできる場所に保管してください。定期的に新しいCSVをダウンロードしてください。
 
-## Cloudflare Pagesだけが使えなくなった場合
+## GitHub Pagesだけが使えなくなった場合
 
 1. ZIPを展開し、`index.html`、`style.css`、`app.js`、`sw.js`、`manifest.webmanifest`、`icon.svg` を別の静的サイト公開サービスへアップロードします。
 2. 新しい公開URLを開き、これまで使っていたSupabaseのProject URLとpublishable keyを入力します。
@@ -25,4 +25,4 @@ CSVだけでも表計算ソフトで閲覧できます。別のアプリへの�
 
 ## 大切な制限
 
-Cloudflare Pagesが停止した後にCSVを取り出すには、Supabaseにアクセスできる必要があります。両方が利用できなくなる前に、CSVを手元へ保存してください。アプリのファイルだけでは日記本文は復元できません。
+GitHub Pagesが停止した後にCSVを取り出すには、Supabaseにアクセスできる必要があります。両方が利用できなくなる前に、CSVを手元へ保存してください。アプリのファイルだけでは日記本文は復元できません。
