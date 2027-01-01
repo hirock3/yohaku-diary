@@ -108,6 +108,9 @@
 .filters{align-items:stretch}
 .filter{display:grid;place-items:center;height:32px;line-height:normal}
 .filter span{display:block;line-height:1.25;text-align:center}
+.sidebar-head,.search-wrap,.filters{flex:none}
+.filters{min-height:40px}
+.entry-list{flex:1 1 auto;min-height:0}
 
 .hero{padding:14px 0;min-height:68px;gap:14px}
 .hero>div{display:flex;align-items:center;gap:18px;min-width:0}
