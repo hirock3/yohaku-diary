@@ -77,6 +77,7 @@
       <label>タイトル<input id="entryTitle" type="text" maxlength="120" placeholder="今日はどんな日？" required></label>
       <fieldset class="mood-field"><legend>今日の気分</legend><div class="mood-options"><label><input type="radio" name="mood" value="良い"><span>☀ 良い</span></label><label><input type="radio" name="mood" value="普通" checked><span>☁ 普通</span></label><label><input type="radio" name="mood" value="疲れた"><span>☂ 疲れた</span></label></div></fieldset>
       <label>本文<textarea id="entryBody" rows="10" placeholder="今日のことを、自由に書いてください。" required></textarea></label>
+      <p class="form-error" id="entryError" role="alert" hidden></p>
       <div class="dialog-actions"><button class="secondary" type="button" data-close="editorDialog">キャンセル</button><button class="primary" id="saveEntry" type="submit">保存する</button></div>
     </form>
   </dialog>
