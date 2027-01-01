@@ -8,7 +8,6 @@
   let entries = [];
   let selectedId = null;
   let editingId = null;
-  let moodFilter = '';
   let calendarMonth = new Date();
   calendarMonth.setDate(1);
   let authMode = 'login';
@@ -51,6 +50,7 @@
     try {
       entries=await request('/rest/v1/entries?select=id,entry_date,title,body,mood,created_at,updated_at&order=entry_date.desc,created_at.desc');
       if(selectedId && !entries.some(x=>x.id===selectedId)) selectedId=null;
+      if(!selectedId && entries.length) {selectedId=entries[0].id;calendarMonth=new Date(`${entries[0].entry_date}T12:00:00`);calendarMonth.setDate(1);}
       render(); setSync('同期済み');
     } catch(error) {setSync('同期できません'); toast(friendlyError(error));}
   }
@@ -72,13 +72,10 @@
     $('calendarGrid').innerHTML=html;
   }
   function render() {
-    const q=$('search').value.trim().toLocaleLowerCase();
-    const visible=entries.filter(x=>(!moodFilter || x.mood===moodFilter) && (!q || `${x.title} ${x.body} ${x.entry_date}`.toLocaleLowerCase().includes(q)));
     renderCalendar();
-    $('entryCount').textContent=`${entries.length} 件`;
-    $('entryList').innerHTML=visible.length ? visible.map(x=>`<div class="entry-card ${x.id===selectedId?'selected':''}"><button type="button" class="entry-card-main" data-id="${escapeHtml(x.id)}"><div class="entry-card-top"><span>${escapeHtml(formatDate(x.entry_date))}</span><span>${moodIcon(x.mood)}</span></div><h3>${escapeHtml(x.title)}</h3><p>${escapeHtml(x.body.replace(/\s+/g,' ').slice(0,90))}</p></button><div class="card-actions"><button type="button" data-edit="${escapeHtml(x.id)}">編集</button><button type="button" data-delete="${escapeHtml(x.id)}">削除</button></div></div>`).join('') : '<p class="list-empty">日記がありません。<br>今日のことを書いてみましょう。</p>';
     const current=entries.find(x=>x.id===selectedId);
-    $('entryDetail').innerHTML=current ? `<div class="detail-header"><div class="detail-meta"><span>${escapeHtml(formatDate(current.entry_date))}</span><span class="mood-badge">${moodIcon(current.mood)} ${escapeHtml(current.mood)}</span></div><div class="detail-actions"><button class="secondary" type="button" id="editEntry">編集</button><button class="secondary danger" type="button" id="deleteEntry">削除</button></div></div><h2>${escapeHtml(current.title)}</h2><div class="detail-body">${escapeHtml(current.body)}</div>` : '<div class="empty-detail"><span>✳</span><h2>日記を選んでください</h2><p>左の一覧から、あの日へ。</p></div>';
+    const index=entries.findIndex(x=>x.id===selectedId);
+    $('entryDetail').innerHTML=current ? `<div class="detail-header"><div class="detail-meta"><span>${escapeHtml(formatDate(current.entry_date))}</span><span class="mood-badge">${moodIcon(current.mood)} ${escapeHtml(current.mood)}</span></div><div class="detail-controls"><button class="secondary" type="button" id="prevEntry" ${index===0?'disabled':''}>← 前へ</button><button class="secondary" type="button" id="nextEntry" ${index===entries.length-1?'disabled':''}>次へ →</button><button class="secondary" type="button" id="editEntry">編集</button><button class="secondary danger" type="button" id="deleteEntry">削除</button></div></div><h2>${escapeHtml(current.title)}</h2><div class="detail-body">${escapeHtml(current.body)}</div>` : '<div class="empty-detail"><span>✳</span><h2>まだ日記がありません</h2><p>「日記を書く」から始めましょう。</p></div>';
   }
   function moodIcon(mood) {return ({'良い':'☀','普通':'☁','疲れた':'☂'})[mood] || '✳';}
   function openEditor(entry=null, date=localDate()) {
@@ -144,15 +141,12 @@
   $('authToggle').addEventListener('click',()=>{authMode=authMode==='login'?'signup':'login';$('authSubmit').firstChild.textContent=authMode==='login'?'ログイン ':'新規登録 ';$('authToggle').textContent=authMode==='login'?'はじめての方はこちら（新規登録）':'アカウントをお持ちの方（ログイン）';$('password').autocomplete=authMode==='login'?'current-password':'new-password';});
   $('authForm').addEventListener('submit',async(e)=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;try{const path=authMode==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup';const data=await request(path,{method:'POST',body:{email:$('email').value.trim(),password:$('password').value},authenticated:false});if(!data.access_token){authMode='login';$('authSubmit').firstChild.textContent='ログイン ';$('authToggle').textContent='はじめての方はこちら（新規登録）';toast('確認メールを送信しました。メールを確認してからログインしてください。');return;}saveSession(data);$('accountEmail').textContent=data.user.email;show('diaryView');await loadEntries();}catch(error){toast(friendlyError(error));}finally{button.disabled=false;}});
   $('changeConnection').addEventListener('click',()=>{if(config){$('projectUrl').value=config.url;$('projectKey').value=config.key;}show('setupView');});
-  $('entryList').addEventListener('click',(e)=>{const edit=e.target.closest('[data-edit]');if(edit){openEditor(entries.find(x=>x.id===edit.dataset.edit));return;}const remove=e.target.closest('[data-delete]');if(remove){deleteEntry(entries.find(x=>x.id===remove.dataset.delete));return;}const button=e.target.closest('[data-id]');if(button){selectedId=button.dataset.id;render();if(innerWidth<800)$('entryDetail').scrollIntoView({behavior:'smooth',block:'start'});}});
-  $('search').addEventListener('input',render);
   function changeCalendarMonth(delta) {calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);render();}
   $('calendarPrev').addEventListener('click',()=>changeCalendarMonth(-1));
   $('calendarNext').addEventListener('click',()=>changeCalendarMonth(1));
   $('calendarGrid').addEventListener('click',(e)=>{const button=e.target.closest('[data-date]');if(!button)return;const date=button.dataset.date;const match=entries.find(x=>x.entry_date===date);if(match){selectedId=match.id;render();if(innerWidth<800)$('entryDetail').scrollIntoView({behavior:'smooth',block:'start'});}else openEditor(null,date);});
-  document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{moodFilter=button.dataset.mood;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===button));render();}));
   $('newEntry').addEventListener('click',()=>openEditor());
-  $('entryDetail').addEventListener('click',(e)=>{if(e.target.id==='editEntry') openEditor(entries.find(x=>x.id===selectedId));if(e.target.id==='deleteEntry') deleteEntry(entries.find(x=>x.id===selectedId));});
+  $('entryDetail').addEventListener('click',(e)=>{if(e.target.id==='editEntry') openEditor(entries.find(x=>x.id===selectedId));if(e.target.id==='deleteEntry') deleteEntry(entries.find(x=>x.id===selectedId));if(e.target.id==='prevEntry'||e.target.id==='nextEntry'){const index=entries.findIndex(x=>x.id===selectedId);const next=entries[index+(e.target.id==='nextEntry'?1:-1)];if(next){selectedId=next.id;calendarMonth=new Date(`${next.entry_date}T12:00:00`);calendarMonth.setDate(1);render();$('entryDetail').scrollTop=0;}}});
   $('entryForm').addEventListener('submit',async(e)=>{e.preventDefault();const button=$('saveEntry');button.disabled=true;$('entryError').hidden=true;setSync('保存中…');try{const body={entry_date:$('entryDate').value,title:$('entryTitle').value.trim(),body:$('entryBody').value.trim(),mood:document.querySelector('input[name="mood"]:checked').value};if(!body.title||!body.body)throw new Error('タイトルと本文を入力してください');if(editingId){await request(`/rest/v1/entries?id=eq.${encodeURIComponent(editingId)}`,{method:'PATCH',body,headers:{Prefer:'return=minimal'}});}else{const created=await request('/rest/v1/entries',{method:'POST',body:{...body,user_id:session.user.id},headers:{Prefer:'return=representation'}});selectedId=created[0]?.id;}calendarMonth=new Date(`${body.entry_date}T12:00:00`);calendarMonth.setDate(1);$('editorDialog').close();await loadEntries();toast('日記を保存しました');}catch(error){setSync('同期できません');const message=friendlyError(error);$('entryError').textContent=`保存できませんでした：${message}`;$('entryError').hidden=false;toast(message);}finally{button.disabled=false;}});
   document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));
   $('settingsButton').addEventListener('click',()=>{$('accountEmail').textContent=session?.user?.email || '';$('settingsDialog').showModal();});

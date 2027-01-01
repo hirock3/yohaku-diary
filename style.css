@@ -131,3 +131,11 @@
   .hero .eyebrow{margin-bottom:5px}
   .hero h1{font-size:23px}
 }
+
+.content-grid{grid-template-columns:minmax(250px,310px) minmax(0,1fr)}
+.sidebar{padding:20px;overflow:auto}
+.calendar{margin-bottom:0}
+.detail-controls{display:flex;gap:6px;flex-wrap:wrap}
+.detail-controls .secondary{padding:8px 10px}
+.detail-controls .secondary:disabled{opacity:.38;cursor:default;background:#fff}
+@media(max-width:800px){.sidebar{overflow:visible;padding:15px}.content-grid{display:block}}
