@@ -20,7 +20,3 @@ create policy "create own entries" on public.entries for insert to authenticated
 create policy "update own entries" on public.entries for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "delete own entries" on public.entries for delete to authenticated using ((select auth.uid()) = user_id);
 
-create or replace function public.set_entry_updated_at() returns trigger language plpgsql as $$
-begin new.updated_at = now(); return new; end; $$;
-drop trigger if exists entry_updated_at on public.entries;
-create trigger entry_updated_at before update on public.entries for each row execute function public.set_entry_updated_at();
