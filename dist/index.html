@@ -55,6 +55,11 @@
         <div class="content-grid">
           <aside class="sidebar">
             <div class="sidebar-head"><span class="eyebrow">JOURNAL</span><span id="entryCount">0 件</span></div>
+            <div class="calendar" aria-label="日記のカレンダー">
+              <div class="calendar-head"><button id="calendarPrev" type="button" aria-label="前の月">‹</button><strong id="calendarMonth"></strong><button id="calendarNext" type="button" aria-label="次の月">›</button></div>
+              <div class="calendar-grid" id="calendarGrid"></div>
+              <button class="calendar-clear" id="calendarClear" type="button" hidden>日付の絞り込みを解除</button>
+            </div>
             <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="日記を検索" aria-label="日記を検索"></label>
             <div class="filters" role="group" aria-label="気分で絞り込む">
               <button class="filter active" data-mood="" type="button">すべて</button>
@@ -72,11 +77,13 @@
 
   <dialog id="editorDialog" class="dialog editor-dialog">
     <form id="entryForm" class="dialog-inner">
+      <div class="editor-scroll">
       <div class="dialog-head"><div><p class="eyebrow">MY JOURNAL</p><h2 id="editorTitle">日記を書く</h2></div><button class="icon-button close-button" type="button" data-close="editorDialog" aria-label="閉じる">×</button></div>
       <label>日付<input id="entryDate" type="date" required></label>
       <label>タイトル<input id="entryTitle" type="text" maxlength="120" placeholder="今日はどんな日？" required></label>
       <fieldset class="mood-field"><legend>今日の気分</legend><div class="mood-options"><label><input type="radio" name="mood" value="良い"><span>☀ 良い</span></label><label><input type="radio" name="mood" value="普通" checked><span>☁ 普通</span></label><label><input type="radio" name="mood" value="疲れた"><span>☂ 疲れた</span></label></div></fieldset>
-      <label>本文<textarea id="entryBody" rows="10" placeholder="今日のことを、自由に書いてください。" required></textarea></label>
+      <label>本文<textarea id="entryBody" rows="7" placeholder="今日のことを、自由に書いてください。" required></textarea></label>
+      </div>
       <p class="form-error" id="entryError" role="alert" hidden></p>
       <div class="dialog-actions"><button class="secondary" type="button" data-close="editorDialog">キャンセル</button><button class="primary" id="saveEntry" type="submit">保存する</button></div>
     </form>
